@@ -106,18 +106,66 @@ window.GMStart = function (D, who) {
     var launchN = diff(TODAY, D.campaign.steps[2].start), G = D.giving;
     var rel = function (iso) { var n = diff(TODAY, iso); return n === 0 ? "Today" : n < 7 ? WD[wdOf(iso)].slice(0, 3) : short(iso); };
     return [
-      { id: "calendar", label: "Calendar", big: nk ? rel(nk.d) : "Open", sub: nk ? nk.title : "Week, month, quarter" },
-      { id: "giving", label: "Giving", big: G ? dollars(G.mtd) : "$ — —", sub: G ? G.label.replace(" MTD", "") + " total · " + (G.units == null ? "units pending" : Number(G.units).toLocaleString() + " giving units") : "Not connected yet" },
+      { id: "word", label: "Sunday message", big: sundayInfo().title || sundayInfo().series || "This series", sub: sundaySub() },
+      { id: "calendar", label: "Calendar", big: nk ? rel(nk.d) : "Clear", sub: nk ? nk.title : "Week, month, quarter" },
       { id: "attendance", label: "Attendance", big: String(cur.inPerson), sub: short(cur.d) + " · " + (cur.inPerson >= avg ? "+" : "") + (cur.inPerson - avg) + " vs 4-week avg" },
-      { id: "dir", label: "Directory", big: String((D.staff || []).length), sub: "Names, titles and teams" },
-      { id: "bday", label: "Celebrations", big: bd ? bd.name.split(" ")[0] : "None", sub: bd ? short(bd.iso) + " · in " + diff(TODAY, bd.iso) + " days" : "Nothing coming up" },
-      { id: "divvy", label: "Divvy reminder", big: diff(TODAY, dv) + "d", sub: long(dv) },
-      { id: "word", label: "Sunday message", big: sundayInfo().series || "This series", sub: sundaySub() },
+      { id: "giving", label: "Giving", big: G ? dollars(G.mtd) : "$ — —", sub: G ? G.label.replace(" MTD", "") + " total · " + (G.units == null ? "units pending" : Number(G.units).toLocaleString() + " giving units") : "Not connected yet" },
       { id: "camp", label: "Bold Springs", big: launchN > 0 ? launchN + "d" : launchN === 0 ? "Today" : "Live", sub: launchN > 0 ? "to launch · " + short(D.campaign.steps[2].start) : "Campaign under way" },
-      { id: "pto", label: "PTO", big: out.length + " out", sub: out.length ? out.map(function (o) { return o.name; }).join(", ") : nextOut ? "Next: " + nextNames + " · " + short(nextOut.from) : "Full team in" }
+      { id: "divvy", label: "Divvy reminder", big: diff(TODAY, dv) + "d", sub: long(dv) },
+      { id: "pto", label: "PTO", big: out.length + " out", sub: out.length ? out.map(function (o) { return o.name; }).join(", ") : nextOut ? "Next: " + nextNames + " · " + short(nextOut.from) : "Full team in" },
+      { id: "dir", label: "Directory", big: String((D.staff || []).length), sub: "Names, titles and teams" },
+      { id: "bday", label: "Celebrations", big: bd ? bd.name.split(" ")[0] : "None", sub: bd ? short(bd.iso) + " · in " + diff(TODAY, bd.iso) + " days" : "Nothing coming up" }
     ];
   }
-  var TONE = { calendar: "s", giving: "p", attendance: "b", dir: "s", bday: "f", divvy: "p", word: "b", camp: "camp s", pto: "b" }; // tile color: slate, pale, steel, fog
+
+  // ---------- tile faces: small, honest charts on the front so most days you never need to open a tile ----------
+  function faceFor(id) {
+    var done = D.attendance.filter(function (a) { return !a.partial; }), G = D.giving, i, h;
+    if (id === "word") {
+      var S = sundayInfo(), sd = S.date && S.date >= TODAY ? S.date : add(TODAY, (7 - wdOf(TODAY)) % 7), n = diff(TODAY, sd);
+      return '<span class="face fw"><span class="fw-n"><b>' + (n === 0 ? "Today" : n) + '</b>' + (n === 0 ? "" : '<em>' + (n === 1 ? "day to Sunday" : "days to Sunday") + '</em>') + '</span><svg class="tri3" viewBox="-3 -3 106 92" aria-hidden="true"><path d="M8 6 L92 43 L8 80 Z"/><path d="M8 22 L70 43 L8 64 Z"/><path d="M8 36 L44 43 L8 50 Z"/></svg></span>';
+    }
+    if (id === "calendar") {
+      var ev = D.events.filter(function (e) { return e.d >= TODAY; }).slice(0, 3);
+      return '<span class="face fl">' + (ev.length ? ev.map(function (e) { return '<span class="fr"><b>' + esc(short(e.d)) + '</b><span>' + esc(e.title) + '</span></span>'; }).join("") : '<span class="fr"><span>Nothing scheduled. Open the calendar to look ahead.</span></span>') + '</span>';
+    }
+    if (id === "attendance") {
+      var pts = done.slice(-8).map(function (a) { return a.inPerson; }); if (pts.length < 2) return "";
+      var mx = Math.max.apply(null, pts), mn = Math.min.apply(null, pts), sp = Math.max(1, mx - mn), xs = pts.map(function (v, k) { return k / (pts.length - 1) * 100; }), ys = pts.map(function (v) { return 86 - (v - mn) / sp * 72; });
+      var line = pts.map(function (v, k) { return (k ? "L" : "M") + xs[k].toFixed(1) + " " + ys[k].toFixed(1); }).join(" ");
+      return '<span class="face spark"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="sa" d="' + line + ' L100 100 L0 100 Z"/><path class="sl" d="' + line + '"/></svg><i class="sd" style="left:' + xs[xs.length - 1] + '%;top:' + ys[ys.length - 1].toFixed(1) + '%"></i></span>';
+    }
+    if (id === "giving") {
+      if (!G || !G.months) return "";
+      var top = Math.max.apply(null, G.months.map(function (m) { return m.total; }));
+      return '<span class="face mbars">' + G.months.map(function (m, k) { return '<span class="mb' + (k === G.months.length - 1 ? " now" : "") + '"><i style="height:' + Math.round(m.total / top * 40) + 'px"></i><em>' + esc(m.m) + '</em></span>'; }).join("") + '</span>';
+    }
+    if (id === "camp") {
+      return '<span class="face rail">' + D.campaign.steps.map(function (st) {
+        var cls = st.end < TODAY ? "done" : st.start <= TODAY ? "now" : "next";
+        return '<span class="rs ' + cls + '"><i></i><em>' + esc(st.t) + '</em></span>';
+      }).join("") + '</span>';
+    }
+    if (id === "pto") {
+      var w = wdOf(TODAY), st0 = add(TODAY, w === 0 ? 1 : w === 6 ? 2 : 1 - w);
+      return '<span class="face week5">' + [0, 1, 2, 3, 4].map(function (k) { var n = outOn(add(st0, k)).length; return '<span class="wd' + (n ? " on" : "") + (add(st0, k) === TODAY ? " td" : "") + '"><i>' + (n || "") + '</i><em>' + "MTWTF".charAt(k) + '</em></span>'; }).join("") + '</span>';
+    }
+    if (id === "dir") {
+      var S2 = D.staff || [];
+      return '<span class="face chips">' + S2.slice(0, 5).map(function (x) { var w = x.name.split(" "); return '<i>' + esc((w[0][0] + (w[1] ? w[1][0] : "")).toUpperCase()) + '</i>'; }).join("") + (S2.length > 5 ? '<em>+' + (S2.length - 5) + '</em>' : "") + '</span>';
+    }
+    if (id === "bday") {
+      var yr = parts(TODAY).y, nb = D.birthdays.map(function (b) { var iso = yr + "-" + b.md; if (iso < TODAY) iso = (yr + 1) + "-" + b.md; return { name: b.name, iso: iso }; }).sort(function (a, b) { return a.iso < b.iso ? -1 : 1; }).slice(0, 2);
+      return '<span class="face fl">' + (nb.length ? nb.map(function (b) { return '<span class="fr"><b>' + esc(short(b.iso)) + '</b><span>' + esc(b.name) + '</span></span>'; }).join("") : '<span class="fr"><span>No birthdays on file</span></span>') + '</span>';
+    }
+    if (id === "divvy") {
+      var nx = nextDom(D.divvy.days, TODAY);
+      return '<span class="face week5">' + D.divvy.days.map(function (d) { var on = parseInt(nx.slice(8), 10) === d; return '<span class="wd' + (on ? " on" : "") + '"><i>' + d + '</i><em>' + (on ? "next" : "of the month") + '</em></span>'; }).join("") + '</span>';
+    }
+    return "";
+  }
+  var TONE = { word: "s", calendar: "p", attendance: "b", giving: "f", camp: "b", divvy: "p", pto: "b", dir: "s", bday: "f" };
+  var SPAN = { word: "w2 h2", calendar: "w2", camp: "w2", dir: "w2", bday: "w2" }; // bento sizes: the Sunday message leads // tile color: slate, pale, steel, fog
   var TRIG = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1 L11 6 L2 11 Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
   function countText(el) { // animate the first whole number in a headline, keep the rest ("10d", "0 out")
     var m = /\d+/.exec(el.textContent); if (!m || reduce) return;
@@ -145,8 +193,8 @@ window.GMStart = function (D, who) {
   function renderShell() {
     $("tiles").innerHTML = tileData().map(function (t, i) {
       var big = t.id === "word" ? esc(t.big) : t.big;
-      return '<div class="tile rv ' + TONE[t.id] + '" id="t-' + t.id + '" style="animation-delay:' + i * 50 + 'ms">' +
-        '<button class="th" aria-expanded="false" aria-controls="p-' + t.id + '" data-t="' + t.id + '"><span class="label">' + t.label + '</span><span class="tb"' + (["attendance", "divvy", "camp", "pto", "dir"].indexOf(t.id) > -1 ? ' data-count="1"' : "") + '>' + big + '</span><span class="ts">' + t.sub + '</span><span class="tg">' + TRIG + '<em>Open</em></span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true">' + ICONS[t.id] + '</svg></button>' +
+      return '<div class="tile rv ' + TONE[t.id] + ' ' + (SPAN[t.id] || "") + '" id="t-' + t.id + '" style="animation-delay:' + i * 50 + 'ms">' +
+        '<button class="th" aria-expanded="false" aria-controls="p-' + t.id + '" data-t="' + t.id + '"><span class="label">' + t.label + '</span><span class="tb"' + (["attendance", "divvy", "camp", "pto", "dir"].indexOf(t.id) > -1 ? ' data-count="1"' : "") + '>' + big + '</span><span class="ts">' + t.sub + '</span>' + faceFor(t.id) + '<span class="tg">' + TRIG + '<em>Open</em></span><svg class="ico" viewBox="0 0 48 48" aria-hidden="true">' + ICONS[t.id] + '</svg></button>' +
         '<div class="tp" id="p-' + t.id + '" hidden><div id="' + t.id + '"></div></div></div>';
     }).join("");
     Array.prototype.forEach.call($("tiles").querySelectorAll(".tb[data-count]"), function (el) { if (!$("app").classList.contains("settled")) countText(el); });
@@ -361,8 +409,8 @@ window.GMStart = function (D, who) {
     var same = M.reference && ref && fullRef(M.reference).toLowerCase() === fullRef(ref).toLowerCase();
     return { date: U.date || "", series: U.series || M.title || "", title: U.title || "", reference: ref ? fullRef(ref) : "", text: same ? M.text || "" : "", translation: same ? M.translation || "" : "" };
   }
-  function sundaySub() { var S = sundayInfo(); var bits = [S.title, S.reference].filter(Boolean); return bits.length ? bits.join(" · ") : (canEditSeries ? "Add the key text" : "Coming soon"); }
-  function paintWordTile() { var S = sundayInfo(), t = document.querySelector("#t-word"); if (!t) return; t.querySelector(".tb").textContent = S.series || "This series"; t.querySelector(".ts").textContent = sundaySub(); }
+  function sundaySub() { var S = sundayInfo(); var bits = [S.series, S.reference].filter(Boolean); return bits.length ? bits.join(" · ") : (canEditSeries ? "Add the key text" : "Coming soon"); }
+  function paintWordTile() { var S = sundayInfo(), t = document.querySelector("#t-word"); if (!t) return; t.querySelector(".tb").textContent = S.title || S.series || "This series"; t.querySelector(".ts").textContent = sundaySub(); var f = t.querySelector(".face"); if (f) f.outerHTML = faceFor("word"); }
   function renderWord() {
     var box = $("word"), S = sundayInfo();
     box.innerHTML = '<div class="head rv"><h2>' + esc(S.series || "This series") + '</h2><span class="label muted">' + (S.date ? "Sunday, " + esc(short(S.date)) : "Sunday message") + '</span></div><div class="quote rv">' + TRI + '<div id="qv"></div></div>';

@@ -19,12 +19,12 @@ slate navy `#272c3e`, cream `#f4e8de`, light/dark theme). The dashboard stays un
 - No giving, pledge or member-level data on the site. Give links out to Church Center only.
 
 ## Phase 0: Foundation
-- [ ] Create `site/` with `index.html`, `styles.css`, `app.js`, `data/site.js`.
-- [ ] Copy brand tokens and theme toggle from the dashboard into shared site CSS.
-- [ ] `data/site.js` holds all copy and links: RGF stages, nav, hub content, seasonal slot, featured events, Church Center URLs.
-- [ ] Shared header (Plan a Visit button, Watch, Next Steps, Ministries, About, Give) and footer ("All events" link, Grace Family of Churches).
-- [ ] Simple hash or multi-file routing; each page uses the hub template.
-- [ ] Accessibility baseline: focus states, contrast, mobile nav, reduced motion.
+- [x] Create `site/` with `index.html`, `styles.css`, `app.js`, `data/site.js`.
+- [x] Copy brand tokens and theme toggle from the dashboard into shared site CSS.
+- [x] `data/site.js` holds all copy and links: RGF stages, nav, hub content, seasonal slot, featured events, Church Center URLs.
+- [x] Shared header (Plan a Visit button, Watch, Next Steps, Ministries, About, Give) and footer ("All events" link, Grace Family of Churches).
+- [x] Simple hash or multi-file routing; each page uses the hub template.
+- [x] Accessibility baseline: focus states, contrast, mobile nav, reduced motion.
 
 ## Phase 1: Home page (order per brief)
 1. [ ] Hero: **Plan a Visit** and **Watch Online**.
@@ -33,14 +33,14 @@ slate navy `#272c3e`, cream `#f4e8de`, light/dark theme). The dashboard stays un
 4. [ ] Seasonal next-step slot, driven by one `season` key in data. 2027 sequence: Connect, Invite, Grow, Go, Belong, Give and Stand, Invite.
 5. [ ] Mission and vision with the three pillars (Neighborhoods, Nations, Next Generation).
 6. [ ] Up to three featured events (data-driven placeholder now; Church Center feed later).
-- [ ] "Take a Next Step" CTA always points to the single Next Step form (promise: a real person answers within 48 hours).
+- [x] "Take a Next Step" CTA always points to the single Next Step form (promise: a real person answers within 48 hours).
 
 ## Phase 2: Hub page template and pages
 Template: short why statement, where it sits on RGF, ministries inside it with one line each, one primary button into Church Center.
-- [ ] **Next Steps** (pathway): Rooted, Growing, Fruitful with the church's own definitions; Start With Grace, Growth Track, baptism link out.
-- [ ] **Next Gen**: GraceKidz, KidzLife, Six78, STDNTS, D-Groups, kid and student camps.
-- [ ] **Adults** (label TBD): Grace Groups, Growth Track, Men, Women, Moms4Moms, marriage and parenting, Cumberland Counseling link.
-- [ ] **Mission** (label TBD): Neighborhoods (Serve the City, Serve the Schools, The Village, Walton Outreach) and Nations (EPIC as a link, Grace Global Workers, Awakening). Worship Arts appears under Serve as a team.
+- [x] **Next Steps** (pathway): Rooted, Growing, Fruitful with the church's own definitions; Start With Grace, Growth Track, baptism link out.
+- [x] **Next Gen**: GraceKidz, KidzLife, Six78, STDNTS, D-Groups, kid and student camps.
+- [x] **Adults** (label TBD): Grace Groups, Growth Track, Men, Women, Moms4Moms, marriage and parenting, Cumberland Counseling link.
+- [x] **Mission** (label TBD): Neighborhoods (Serve the City, Serve the Schools, The Village, Walton Outreach) and Nations (EPIC as a link, Grace Global Workers, Awakening). Worship Arts appears under Serve as a team.
 
 ## Phase 3: Core pages
 - [ ] Plan a Visit (what to expect, times, location, kids check-in, one action).
